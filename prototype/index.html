@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paytm Saathi - prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8eef7;font-family:system-ui,sans-serif;display:flex;justify-content:center;padding:16px}
+.phone{width:380px;height:760px;background:#fff;border-radius:28px;box-shadow:0 8px 30px #0003;display:flex;flex-direction:column;overflow:hidden}
+.top{background:#00baf2;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:17px}.top small{display:block;opacity:.9}
+.lang button{border:1px solid #fff;background:transparent;color:#fff;border-radius:12px;padding:3px 9px;margin-left:4px;cursor:pointer}
+.lang button.on{background:#fff;color:#0078a8}
+#chat{flex:1;overflow:auto;padding:14px;background:#f4f7fb}
+.m{max-width:85%;padding:10px 12px;border-radius:14px;margin:8px 0;font-size:14px;line-height:1.4;white-space:pre-line}
+.bot{background:#fff;border:1px solid #dde5f0}.me{background:#012b72;color:#fff;margin-left:auto}
+.card{background:#fff;border:1px solid #b9dff0;border-left:4px solid #00baf2;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
+.card.warn{border-left-color:#d9534f;border-color:#f1c3c1;background:#fff6f5}.card.ok{border-left-color:#2e9e5b}
+.card h4{margin:0 0 4px;font-size:13px}
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#fff;border-top:1px solid #e3e9f2}
+.qr button{border:1px solid #00baf2;color:#0078a8;background:#fff;border-radius:16px;padding:7px 11px;font-size:13px;cursor:pointer}
+.mic{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #e3e9f2}
+.mic button{width:44px;height:44px;border-radius:50%;border:0;background:#012b72;color:#fff;font-size:18px;cursor:pointer}
+.mic.rec button{background:#d9534f;animation:p 1s infinite}@keyframes p{50%{transform:scale(1.12)}}
+.mic span{font-size:12px;color:#556}
+</style></head><body>
+<div class="phone">
+ <div class="top"><div><b>Paytm Saathi</b><small id="sub"></small></div><div class="lang"><button id="en" class="on">EN</button><button id="hi">हिं</button></div></div>
+ <div id="chat"></div>
+ <div class="qr" id="qr"></div>
+ <div class="mic" id="mic"><button id="micb" title="Tap to speak">🎤</button><span id="miclabel"></span></div>
+</div>
+<script>
+const T={
+en:{sub:"Voice-first money help for gig workers",mic:"Tap and speak, or pick a reply",
+ hello:"Namaste Ravi! I am Saathi. I see you earned ₹4,180 this week, ₹900 less than usual. How can I help?",
+ opts:{adv:"Need cash till payday",ins:"Daily accident cover",save:"Auto-save",scam:"Is this call safe?",gr:"My payout is missing"},
+ you:{adv:"I need cash till payday",ins:"Tell me about accident cover",save:"Help me save a little",scam:"Someone says my KYC will expire. Is it real?",gr:"My payout for Tuesday is missing"},
+ adv:["Based on your last 12 weeks of payouts (shared with your consent), I can offer a ₹3,000 advance.","Advance offer|Amount ₹3,000 · fee ₹90 · repay ₹3,090 from next payouts, max ₹500 a day.\nWhy this limit: your average weekly earning is ₹5,100 and you worked 6 of 7 days.\nYou can cancel within 3 days with no charge.","ok"],
+ advq:["Accept ₹3,000","Maybe later"],advdone:"Done. ₹3,000 is on its way to your bank account (SBI ••3109). Repayment starts from your next payout. I will remind you in Hindi before each deduction.",
+ ins:["Accident and hospital cover for ₹7 a day, charged only on days you work.","Cover|Accident: up to ₹2 lakh · Hospital: ₹25,000 · No premium on days off.\nThis week it would cost ₹42.","ok"],
+ insq:["Turn on cover","Not now"],insdone:"Cover is on. You will get an SMS and a voice note with your policy.",
+ save:["Small steps help. I suggest saving 3% of every payout, about ₹125 this week. I will skip it on thin weeks.","Rainy-day pot|3% of each payout → liquid fund. Withdraw any time, money arrives in 1 working day.","ok"],
+ saveq:["Start saving","Not now"],savedone:"Started. Your rainy-day pot will show on this screen after each payout.",
+ scam:["Please do not share any OTP or details. Paytm never calls to say KYC will expire.","Scam Shield|This looks like a known KYC scam pattern. Do not click links or install apps they send.\nReport it in one tap, and I will block the number and warn other workers.","warn"],
+ scamq:["Report and block","Okay"],scamdone:"Reported. Ticket #SH-20418 created. A human agent will update you within 24 hours.",
+ gr:["I am sorry about that. I checked: the payout for Tuesday ₹640 is pending at the platform, not lost.","Grievance ticket|Ticket #SH-20419 opened. Promise: resolved in 24 hours, with a human agent if the platform does not confirm.\nI will message you here when it changes.","ok"],
+ grq:["Track ticket","Thanks"],grdone:"Status: raised with the platform, reply expected by tomorrow 6 PM.",
+ later:"No problem. I am here whenever you need me."},
+hi:{sub:"गिग वर्कर्स के लिए बोलकर पैसों की मदद",mic:"माइक दबाकर बोलें, या जवाब चुनें",
+ hello:"नमस्ते रवि! मैं साथी हूं। इस हफ्ते आपकी कमाई ₹4,180 रही, सामान्य से ₹900 कम। मैं कैसे मदद करूं?",
+ opts:{adv:"तनख्वाह तक नकद चाहिए",ins:"रोज़ का दुर्घटना बीमा",save:"ऑटो-सेव",scam:"क्या ये कॉल सही है?",gr:"मेरा पेआउट नहीं आया"},
+ you:{adv:"मुझे पेआउट तक पैसे चाहिए",ins:"दुर्घटना बीमा के बारे में बताओ",save:"थोड़ा बचाने में मदद करो",scam:"कोई कह रहा है KYC खत्म हो जाएगा। क्या ये सच है?",gr:"मंगलवार का पेआउट नहीं आया"},
+ adv:["पिछले 12 हफ्तों के पेआउट (आपकी सहमति से) देखकर मैं ₹3,000 का एडवांस दे सकती हूं।","एडवांस ऑफर|राशि ₹3,000 · फीस ₹90 · वापसी ₹3,090, अगले पेआउट से, रोज़ अधिकतम ₹500।\nलिमिट क्यों: आपकी औसत साप्ताहिक कमाई ₹5,100 है और आपने 7 में से 6 दिन काम किया।\n3 दिन में बिना शुल्क रद्द कर सकते हैं।","ok"],
+ advq:["₹3,000 लें","बाद में"],advdone:"हो गया। ₹3,000 आपके बैंक खाते (SBI ••3109) में आ रहे हैं। कटौती से पहले मैं हिंदी में याद दिलाऊंगी।",
+ ins:["दुर्घटना और अस्पताल का बीमा सिर्फ ₹7 रोज़, और केवल काम वाले दिन।","बीमा|दुर्घटना: ₹2 लाख तक · अस्पताल: ₹25,000 · छुट्टी के दिन कोई प्रीमियम नहीं।\nइस हफ्ते का खर्च ₹42।","ok"],
+ insq:["बीमा चालू करें","अभी नहीं"],insdone:"बीमा चालू है। आपको SMS और वॉइस नोट में पॉलिसी मिलेगी।",
+ save:["छोटी बचत बड़ी मदद है। हर पेआउट का 3%, यानी इस हफ्ते करीब ₹125। कम कमाई वाले हफ्ते में मैं इसे छोड़ दूंगी।","बरसात का खाता|हर पेआउट का 3% → लिक्विड फंड। कभी भी निकालें, पैसे 1 कार्य-दिवस में।","ok"],
+ saveq:["बचत शुरू करें","अभी नहीं"],savedone:"शुरू हो गया। हर पेआउट के बाद आपका खाता यहां दिखेगा।",
+ scam:["कृपया OTP या कोई जानकारी साझा न करें। Paytm कभी फोन करके KYC खत्म होने की बात नहीं कहता।","स्कैम शील्ड|ये जाना-पहचाना KYC ठगी का तरीका लगता है। कोई लिंक न खोलें, कोई ऐप इंस्टॉल न करें।\nएक टैप में रिपोर्ट करें, मैं नंबर ब्लॉक करूंगी और दूसरे वर्कर्स को सावधान करूंगी।","warn"],
+ scamq:["रिपोर्ट और ब्लॉक","ठीक है"],scamdone:"रिपोर्ट हो गई। टिकट #SH-20418 बना। 24 घंटे में एजेंट आपको बताएगा।",
+ gr:["माफ़ कीजिए। मैंने देखा: मंगलवार का ₹640 का पेआउट प्लेटफॉर्म पर लंबित है, खोया नहीं है।","शिकायत टिकट|टिकट #SH-20419 खुल गया। वादा: 24 घंटे में समाधान, प्लेटफॉर्म न माने तो इंसानी एजेंट।\nबदलाव होने पर मैं यहीं संदेश दूंगी।","ok"],
+ grq:["टिकट देखें","धन्यवाद"],grdone:"स्थिति: प्लेटफॉर्म को भेजा गया, कल शाम 6 बजे तक जवाब।",
+ later:"कोई बात नहीं। जब चाहें, मैं यहीं हूं।"}};
+let L="en";const chat=document.getElementById("chat"),qr=document.getElementById("qr");
+function say(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=1e9}
+function card(s,k){const[h,b]=s.split("|");const d=document.createElement("div");d.className="card "+k;d.innerHTML="<h4></h4><div></div>";d.firstChild.textContent=h;d.lastChild.style.whiteSpace="pre-line";d.lastChild.textContent=b;chat.appendChild(d);chat.scrollTop=1e9}
+function btns(list,fn){qr.innerHTML="";list.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>fn(i,l);qr.appendChild(b)})}
+function menu(){const o=T[L].opts;btns(Object.values(o),(i)=>run(Object.keys(o)[i]))}
+function run(k){const t=T[L];say(t.you[k],"me");setTimeout(()=>{say(t[k][0],"bot");card(t[k][1],t[k][2]);btns(t[k+"q"],(i,l)=>{say(l,"me");setTimeout(()=>{say(i==0?t[k+"done"]:t.later,"bot");menu()},350)})},450)}
+function start(){chat.innerHTML="";const t=T[L];document.getElementById("sub").textContent=t.sub;document.getElementById("miclabel").textContent=t.mic;say(t.hello,"bot");menu()}
+["en","hi"].forEach(l=>document.getElementById(l).onclick=()=>{L=l;document.getElementById("en").className=l=="en"?"on":"";document.getElementById("hi").className=l=="hi"?"on":"";start()});
+document.getElementById("micb").onclick=()=>{const m=document.getElementById("mic");m.classList.add("rec");setTimeout(()=>{m.classList.remove("rec");run("adv")},1400)};
+start();
+</script></body></html>
