@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paytm Saathi - working prototype</title>
+<style>
+*{box-sizing:border-box}
+:root{--cyan:#00baf2;--navy:#012b72;--bg:#f4f7fb;--line:#dde5f0;--ok:#2e9e5b;--warn:#d9534f;--amber:#e59e0b;--muted:#5b6b85;--ink:#14213d}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);
+ background:linear-gradient(135deg,#dfeaf8,#eef3fb);min-height:100vh;display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:20px}
+.phone{width:390px;height:820px;max-height:calc(100vh - 40px);background:#fff;border-radius:34px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;overflow:hidden;position:relative;flex:none;border:6px solid #101826}
+.top{background:var(--cyan);color:#fff;padding:14px 14px 12px;display:flex;align-items:center;gap:8px}
+.top .t{flex:1}.top b{font-size:17px}.top small{display:block;opacity:.92;font-size:11.5px}
+.top button{border:1px solid #fff;background:transparent;color:#fff;border-radius:14px;padding:3px 10px;cursor:pointer;font-size:13px}
+.top button.on{background:#fff;color:#0078a8;font-weight:600}
+.top .vol{border:0;font-size:18px;padding:0 4px}
+.body{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);min-height:0}
+.scroll{flex:1;overflow:auto;padding:12px}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff}
+.nav button{flex:1;border:0;background:#fff;padding:8px 0 7px;font-size:11px;color:var(--muted);cursor:pointer}
+.nav button span{display:block;font-size:19px}
+.nav button.on{color:var(--navy);font-weight:700;background:#eef6fc}
+.m{max-width:85%;padding:10px 12px;border-radius:14px;margin:7px 0;font-size:14px;line-height:1.4;white-space:pre-line}
+.bot{background:#fff;border:1px solid var(--line)}.me{background:var(--navy);color:#fff;margin-left:auto}
+.card{background:#fff;border:1px solid #b9dff0;border-left:4px solid var(--cyan);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.45}
+.card.WARN{border-left-color:var(--warn);border-color:#f1c3c1;background:#fff6f5}.card.OK{border-left-color:var(--ok);background:#f8fdfa}.card.INFO{background:#f0fafe}
+.card h4{margin:0 0 4px;font-size:13px}.card div+div{margin-top:3px}
+.qr{display:flex;gap:6px;padding:8px 10px;background:#fff;border-top:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.qr button,.ghost{border:1px solid var(--cyan);color:#0078a8;background:#fff;border-radius:16px;padding:7px 11px;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.inp{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-top:1px solid var(--line)}
+.inp input{flex:1;min-width:0;border:1px solid var(--line);border-radius:22px;padding:11px 14px;font-size:14px;outline:none;font-family:inherit}
+.mic{width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:20px;cursor:pointer;flex:none}
+.mic.rec{background:var(--warn);animation:p 1s infinite}@keyframes p{50%{transform:scale(1.12)}}
+.send{border:0;background:var(--cyan);color:#fff;border-radius:20px;padding:10px 14px;cursor:pointer;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.panel h3{margin:0;font-size:16px;color:var(--navy)}.panel .sub{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}.kv span:first-child{color:var(--muted)}.kv b{font-weight:600}
+.big{font-size:30px;font-weight:700;color:var(--navy)}
+.pill{display:inline-block;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;color:#fff}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:11px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}.btn.full{width:100%}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:none}.row>.grow{flex:1}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--cyan)}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.sw u{position:absolute;inset:0;background:#c9d3e3;border-radius:14px;transition:.2s}.sw u:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+u{background:var(--navy)}.sw input:checked+u:after{left:23px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;font-family:inherit;min-height:84px}
+.factor{font-size:12px;margin-top:3px}.factor i{font-style:normal;font-weight:700;margin-right:6px}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;color:var(--muted)}.step.done{color:var(--ink)}.step.cur{font-weight:700}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}.step.done .dot{background:var(--cyan)}.step.last.done .dot{background:var(--ok)}
+.modal{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal .box{background:#fff;border-radius:18px;padding:16px;width:100%;max-height:92%;overflow:auto}
+.modal h3{margin:0 0 8px;color:var(--navy)}
+.side{width:380px;flex:none;padding-top:6px}
+.side h2{margin:0 0 4px;color:var(--navy);font-size:22px}.side p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0}
+.side .step2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13.5px;line-height:1.45}
+.side .step2 b{color:var(--navy)}
+.note{font-size:11px;color:var(--muted);margin-top:6px}
+.toast{position:absolute;left:12px;right:12px;bottom:70px;background:#101826;color:#fff;padding:10px 12px;border-radius:12px;font-size:12.5px;z-index:6}
+@media(max-width:860px){.side{display:none}body{padding:0}.phone{border:0;border-radius:0;height:100vh;max-height:none;width:100%}}
+</style></head>
+<body>
+<div class="phone" id="phone">
+ <div class="top"><div class="t"><b>Paytm Saathi</b><small id="sub"></small></div>
+  <button class="vol" id="vol" title="Voice replies">🔊</button><button id="en" class="on">EN</button><button id="hi">हिं</button></div>
+ <div class="body" id="body"></div>
+ <div class="nav" id="nav"></div>
+</div>
+<div class="side">
+ <h2>Paytm Saathi</h2>
+ <p>Voice-first credit and protection for gig workers. This is the working prototype: the product logic is the same Kotlin engine as the Android app, compiled to JavaScript. All data is sample data.</p>
+ <div class="step2"><b>1. Speak or tap.</b> Press the mic (Chrome or Edge) and say <i>"mujhe paise chahiye"</i> or "I need cash till payday". Hindi switches the whole app to Hindi.</div>
+ <div class="step2"><b>2. See the price before you accept.</b> Advance of ₹3,000, fee ₹45, APR 39.1%, repay about 14 days, never more than 30% of a day's payout. Open <b>Money</b> to see why the limit is ₹3,000.</div>
+ <div class="step2"><b>3. Watch it repay.</b> In <b>Money</b>, press "Next payout day". Switch on "slow week" and see deductions get gentler and auto-save pause.</div>
+ <div class="step2"><b>4. Scam Shield.</b> Ask "Someone says my KYC will expire". In <b>Shield</b> paste any message: you get a score, reasons, a report ticket and the 1930 helpline.</div>
+ <div class="step2"><b>5. Grievance with a promise.</b> "My payout is missing" opens a ticket. In <b>Help</b> move time forward and watch it reach resolution inside 24 hours.</div>
+ <div class="note">Sample data only. Platform replies, insurer and lender are simulated for the demo.</div>
+</div>
+<script>/*SAATHI_JS*/</script>
+<script>
+const S = saathi.SaathiJs;
+let D = JSON.parse(S.get()), tab = 0, voiceOn = true, listening = false, amount = null, showKfs = false, agreed = false, toast = "";
+let spoken = D.chat.length, recog = null, lastLang = "en";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t = (en, hi) => D.lang === 'hi' ? hi : en;
+const inr = n => { n = Math.round(n); const s = String(Math.abs(n)); let g = s.length <= 3 ? s : (s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + s.slice(-3)); return (n < 0 ? "-" : "") + "₹" + g; };
+const tabs = [["💬", "Saathi", "साथी"], ["💰", "Money", "पैसे"], ["🛡️", "Shield", "शील्ड"], ["🎫", "Help", "मदद"]];
+
+function forSpeech(x) {
+  const hi = D.lang === 'hi';
+  return x.replace(/(\d),(?=\d)/g, "$1").replace(/(\d),(?=\d)/g, "$1").replace(/₹\s?(\d+)/g, hi ? "$1 रुपये" : "$1 rupees")
+    .replace(/••/g, hi ? " आखिरी अंक " : " ending ").replace(/%/g, hi ? " प्रतिशत" : " percent").replace(/[·→]/g, ",").replace(/#SH-/g, hi ? "टिकट " : "ticket ");
+}
+function speak(text) {
+  if (!voiceOn || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(forSpeech(text)); u.lang = D.lang === 'hi' ? 'hi-IN' : 'en-IN'; u.rate = 0.98;
+  speechSynthesis.speak(u);
+}
+function say(msg) { toast = msg; render(); setTimeout(() => { if (toast === msg) { toast = ""; render(); } }, 2800); }
+
+function update(json, stay) {
+  const prevLen = D.chat.length, prevLang = D.lang;
+  D = JSON.parse(json);
+  if (D.lang !== prevLang || D.chat.length < prevLen) spoken = 0;
+  if (!stay) for (let i = spoken; i < D.chat.length; i++) if (D.chat[i].t === 'bot') speak(D.chat[i].text);
+  spoken = D.chat.length;
+  if (!D.offer.eligible || amount === null || amount > D.offer.limit) amount = D.offer.limit || null;
+  render();
+}
+
+// ---------- tabs ----------
+function chatTab() {
+  const msgs = D.chat.map(c => c.t === 'card'
+    ? `<div class="card ${c.kind}"><h4>${esc(c.title)}</h4>${c.lines.map(l => `<div>${esc(l)}</div>`).join("")}</div>`
+    : `<div class="m ${c.t === 'user' ? 'me' : 'bot'}">${esc(c.text)}</div>`).join("");
+  return `<div class="scroll" id="chat">${msgs}</div>
+  <div class="qr">${D.quick.map(q => `<button data-act="${q.action}">${esc(q.label)}</button>`).join("")}</div>
+  <div class="inp"><button class="mic ${listening ? 'rec' : ''}" id="mic">${listening ? '■' : '🎤'}</button>
+   <input id="txt" placeholder="${listening ? t('Listening…', 'सुन रही हूं…') : t('Tap the mic and speak, or type', 'माइक दबाकर बोलें, या लिखें')}" autocomplete="off">
+   <button class="send" id="send">${t('Send', 'भेजें')}</button></div>`;
+}
+
+function chart() {
+  const v = D.history.concat([D.thisWeek]), max = Math.max(...v, D.forecast.avg), n = v.length, W = 330, H = 100, g = 5, bw = (W - g * (n - 1)) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="110" preserveAspectRatio="none">`;
+  v.forEach((x, i) => { const h = H * x / max; s += `<rect x="${i * (bw + g)}" y="${H - h}" width="${bw}" height="${h}" rx="3" fill="${i === n - 1 ? '#00baf2' : 'rgba(1,43,114,.3)'}"/>`; });
+  const y = H * (1 - D.forecast.avg / max);
+  return s + `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#d9534f" stroke-width="1.6" stroke-dasharray="6 4"/></svg>`;
+}
+const sw = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><u></u></label>`;
+
+function moneyTab() {
+  const o = D.offer, a = D.advance, f = D.forecast;
+  let adv = "";
+  if (a && a.status === 'ACTIVE') {
+    const q = a.quote;
+    adv = `<div class="kv"><span>${t('Advance', 'एडवांस')}</span><b>${inr(q.principal)}</b></div>
+     <div class="kv"><span>${t('Repaid so far', 'अब तक चुकाया')}</span><b>${inr(a.repaid)} / ${inr(q.total)}</b></div>
+     <div class="bar" style="margin:6px 0"><i style="width:${100 * a.repaid / q.total}%"></i></div>
+     <div class="kv"><span>${t('Still to repay', 'बाकी')}</span><b>${inr(a.remaining)}</b></div>
+     <div class="kv"><span>${t('Deduction rule', 'कटौती का नियम')}</span><b>${t('max', 'अधिकतम')} ${inr(q.dailyDeduction)}/${t('day', 'दिन')}, ≤${q.sharePct}%</b></div>
+     <div class="row" style="margin-top:10px"><button class="btn grow" id="nextday">${t('Next payout day', 'अगला पेआउट दिन')}</button>
+     ${a.cancelOpen ? `<button class="ghost" id="cancelAdv">${t('Cancel (no fee)', 'रद्द करें (बिना फीस)')}</button>` : ''}</div>`;
+  } else if (!o.eligible) {
+    adv = `<div style="color:var(--warn);font-size:13px">${esc(o.reason)}</div>`;
+  } else {
+    const q = JSON.parse(S.quote(amount));
+    adv = `<div style="font-size:14px;font-weight:600">${t('You can take up to', 'आप इतना तक ले सकते हैं')} ${inr(o.limit)}</div>
+     <div class="big">${inr(amount)}</div>
+     ${o.amounts.length > 1 ? `<input type="range" id="amt" min="500" max="${o.limit}" step="500" value="${amount}">` : ''}
+     <div class="kv"><span>${t('Fee', 'फीस')}</span><b>${inr(q.fee)}</b></div>
+     <div class="kv"><span>${t('You repay', 'आप चुकाएंगे')}</span><b>${inr(q.total)}</b></div>
+     <div class="kv"><span>${t('Cost per year (APR)', 'सालाना खर्च (APR)')}</span><b>${q.apr}%</b></div>
+     <div class="kv"><span>${t('Repaid over about', 'चुकौती करीब')}</span><b>${q.tenorDays} ${t('days', 'दिन')}</b></div>
+     <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:10px">${t('Why this limit', 'लिमिट क्यों')}</div>
+     ${o.factors.map(x => `<div class="factor"><i style="color:${x.effect === 'POSITIVE' ? 'var(--ok)' : x.effect === 'NEGATIVE' ? 'var(--amber)' : 'var(--muted)'}">${x.effect === 'POSITIVE' ? '✓' : x.effect === 'NEGATIVE' ? '↓' : '•'}</i>${esc(x.label)}: ${esc(x.value)}</div>`).join("")}
+     <button class="btn full" id="review" style="margin-top:12px">${t('Review & accept', 'देखें और लें')}</button>`;
+  }
+  const d = D.lastDay;
+  return `<div class="scroll">
+  <div class="panel"><h3>${t('Your earnings', 'आपकी कमाई')}</h3><div class="sub">${t('Last 12 weeks and this week', 'पिछले 12 हफ्ते और यह हफ्ता')}</div>${chart()}
+   <div class="kv"><span>${t('This week', 'यह हफ्ता')}</span><b>${inr(D.thisWeek)}</b></div>
+   <div class="kv"><span>${t('Usual week (dashed)', 'सामान्य हफ्ता (बिंदु रेखा)')}</span><b>${inr(f.avg)}</b></div>
+   <div class="kv"><span>${t('Next week forecast', 'अगले हफ्ते का अनुमान')}</span><b>${inr(f.predicted)} (${f.ratio}%)</b></div>
+   <div style="margin:8px 0"><span class="pill" style="background:${f.thin ? 'var(--amber)' : 'var(--ok)'}">${f.thin ? t('Thin week ahead: gentler deductions, auto-save paused', 'कम कमाई का हफ्ता: कम कटौती, ऑटो-सेव रुका') : t('On track', 'सही रास्ते पर')}</span></div>
+   <div class="row"><div class="grow"><div style="font-size:13px;font-weight:600">${t('Demo: simulate a slow week', 'डेमो: धीमा हफ्ता चलाएं')}</div><div style="font-size:11px;color:var(--muted)">${t('Rain or a strike. Watch Saathi go gentler.', 'बारिश या हड़ताल। देखें साथी कैसे नरम पड़ती है।')}</div></div>${sw('slow', D.slow)}</div></div>
+  <div class="panel"><h3>${t('Cash advance', 'कैश एडवांस')}</h3><div class="sub">${t('Earnings-backed, no payslip needed', 'कमाई पर आधारित, पेस्लिप नहीं चाहिए')}</div>${adv}</div>
+  ${d ? `<div class="panel"><h3>${t('Payout day', 'पेआउट दिन')} ${d.day}</h3><div class="sub"></div>
+    <div class="kv"><span>${t('Payout', 'पेआउट')}</span><b>${inr(d.payout)}</b></div><div class="kv"><span>${t('Advance deduction', 'एडवांस कटौती')}</span><b>- ${inr(d.deducted)}</b></div>
+    <div class="kv"><span>${t('Daily cover', 'रोज़ का बीमा')}</span><b>- ${inr(d.premium)}</b></div><div class="kv"><span>${t('Auto-saved', 'ऑटो-सेव')}</span><b>- ${inr(d.saved)}</b></div>
+    <div class="kv"><span>${t('You keep', 'आपके पास')}</span><b>${inr(d.takeHome)}</b></div>
+    ${d.thin ? `<span class="pill" style="background:var(--amber)">${t('Thin week: I took less and skipped saving', 'कम कमाई का हफ्ता: कम काटा, बचत छोड़ी')}</span>` : ''}</div>`
+   : (!a || a.status !== 'ACTIVE' ? `<button class="btn full" id="nextday" style="margin-bottom:12px">${t('Simulate a payout day', 'एक पेआउट दिन चलाएं')}</button>` : '')}
+  <div class="panel"><h3>${t('Daily accident cover', 'रोज़ का दुर्घटना बीमा')}</h3><div class="sub">${inr(D.cover.daily)} ${t('only on days you work', 'सिर्फ काम वाले दिन')}</div>
+   <div class="row"><div class="grow" style="font-size:13px">${t('Accident up to ₹2 lakh · Hospital ₹25,000', 'दुर्घटना ₹2 लाख तक · अस्पताल ₹25,000')}<div style="font-size:12px;color:var(--muted)">${t('This week it would cost', 'इस हफ्ते का खर्च')} ${inr(D.cover.weekly)}</div></div>${sw('cover', D.cover.on)}</div>
+   ${D.cover.on ? `<div class="kv" style="margin-top:6px"><span>${t('Days covered', 'बीमा वाले दिन')}</span><b>${D.cover.days}</b></div><div class="kv"><span>${t('Premium paid', 'प्रीमियम दिया')}</span><b>${inr(D.cover.paid)}</b></div>` : ''}</div>
+  <div class="panel"><h3>${t('Rainy-day pot', 'बरसात का खाता')}</h3><div class="sub">${t('Phase 2 preview · 3% of each payout, skipped in thin weeks', 'फेज़ 2 झलक · हर पेआउट का 3%, कम कमाई वाले हफ्ते में नहीं')}</div>
+   <div class="row"><div class="grow"><div class="big" style="font-size:24px">${inr(D.savings.balance)}</div><div style="font-size:12px;color:var(--muted)">${t('Withdraw any time, arrives in 1 working day', 'कभी भी निकालें, 1 कार्य-दिवस में')}</div></div>${sw('save', D.savings.on)}</div></div>
+  <div class="panel"><h3>${t('Your data, your control', 'आपका डेटा, आपका नियंत्रण')}</h3><div class="sub">${t('DPDP consent · you can withdraw any time', 'DPDP सहमति · कभी भी वापस ले सकते हैं')}</div>
+   <div class="row" style="margin-bottom:8px"><div class="grow" style="font-size:13px">${t('Let Saathi read my payouts', 'साथी को मेरे पेआउट देखने दें')}</div>${sw('consent', D.consent)}</div>
+   <div class="row"><div class="grow" style="font-size:13px">${t('Income from bank statement instead', 'आमदनी बैंक स्टेटमेंट से')}<div style="font-size:11px;color:var(--muted)">${t('Lower starting limit (no platform feed)', 'शुरुआती लिमिट कम (प्लेटफॉर्म फीड नहीं)')}</div></div>${sw('bank', D.bankSource)}</div></div>
+  ${D.log.length ? `<div class="panel"><h3>${t('Activity', 'गतिविधि')}</h3><div class="sub"></div>${D.log.map(x => `<div style="font-size:12px;margin-top:2px">• ${esc(x)}</div>`).join("")}</div>` : ''}
+  </div>`;
+}
+
+function kfsModal() {
+  const q = JSON.parse(S.quote(amount));
+  const spokenKfs = t(`You get ₹${amount}. You repay ₹${q.total}, that is a fee of ₹${q.fee}. The cost is ${q.apr} percent a year. Up to ₹${q.dailyDeduction} is taken from each payout, never more than ${q.sharePct} percent of a day's payout. You can cancel within ${q.coolingDays} days with no fee.`,
+    `आपको ₹${amount} मिलेंगे। आप ₹${q.total} चुकाएंगे, यानी ₹${q.fee} की फीस। सालाना खर्च ${q.apr} प्रतिशत है। हर पेआउट से ज़्यादा से ज़्यादा ₹${q.dailyDeduction} कटेंगे, किसी दिन के पेआउट के ${q.sharePct} प्रतिशत से ज़्यादा नहीं। ${q.coolingDays} दिन में बिना फीस रद्द कर सकते हैं।`);
+  window._kfsText = spokenKfs;
+  return `<div class="modal"><div class="box"><h3>${t('Key fact statement', 'मुख्य जानकारी')}</h3>
+   <div class="kv"><span>${t('Amount you get', 'आपको मिलेगा')}</span><b>${inr(q.principal)}</b></div><div class="kv"><span>${t('Fee (one time)', 'फीस (एक बार)')}</span><b>${inr(q.fee)}</b></div>
+   <div class="kv"><span>${t('Total to repay', 'कुल चुकाना')}</span><b>${inr(q.total)}</b></div><div class="kv"><span>${t('Annual cost (APR)', 'सालाना खर्च (APR)')}</span><b>${q.apr}%</b></div>
+   <div class="kv"><span>${t('Repaid over about', 'चुकौती करीब')}</span><b>${q.tenorDays} ${t('days', 'दिन')}</b></div><div class="kv"><span>${t('Taken per payout', 'हर पेआउट से')}</span><b>≤ ${inr(q.dailyDeduction)} ${t('and', 'और')} ≤ ${q.sharePct}%</b></div>
+   <div class="kv"><span>${t('Cancel within', 'रद्द करें')}</span><b>${q.coolingDays} ${t('days, no fee', 'दिन में, बिना फीस')}</b></div><div class="kv"><span>${t('Paid to', 'रकम जाएगी')}</span><b>${esc(D.bank)}</b></div>
+   <div class="kv"><span>${t('Lender', 'ऋणदाता')}</span><b>${t('Partner NBFC (sample)', 'साझेदार NBFC (नमूना)')}</b></div>
+   <div class="note">${t('No penalty fee if a day is slow: repayment simply stretches.', 'कमाई कम वाले दिन कोई जुर्माना नहीं: चुकौती बस लंबी हो जाती है।')}</div>
+   <div class="row" style="margin:12px 0">${sw('agree', agreed)}<div style="font-size:13px">${t('I have read this and agree', 'मैंने पढ़ लिया और सहमत हूं')}</div></div>
+   <div class="row"><button class="btn grow" id="accept" ${agreed ? '' : 'disabled'}>${t('Accept', 'लें')} ${inr(q.principal)}</button><button class="ghost" id="readkfs">🔊 ${t('Read aloud', 'बोलकर सुनाएं')}</button><button class="ghost" id="closekfs">${t('Not now', 'अभी नहीं')}</button></div></div></div>`;
+}
+
+function shieldTab() {
+  const r = D.scan, col = r ? (r.risk === 'HIGH' ? 'var(--warn)' : r.risk === 'MEDIUM' ? 'var(--amber)' : 'var(--ok)') : '';
+  const head = r ? (r.risk === 'HIGH' ? t('Likely scam', 'ठगी होने की आशंका') : r.risk === 'MEDIUM' ? t('Be careful', 'सावधान रहें') : t('No scam signs found', 'ठगी के संकेत नहीं मिले')) : '';
+  return `<div class="scroll"><div class="panel"><h3>${t('Scam Shield', 'स्कैम शील्ड')}</h3><div class="sub">${t('Paste a message or type what the caller said. Checked on your phone.', 'मैसेज चिपकाएं या कॉल करने वाले की बात लिखें। जांच आपके फोन पर होती है।')}</div>
+   <textarea id="scantext" placeholder='${t('e.g. "Your KYC will expire today, share OTP"', 'जैसे "आपका KYC आज खत्म होगा, OTP बताएं"')}'>${esc(D.scanText)}</textarea>
+   <div class="qr" style="padding:8px 0;border:0;background:transparent">${[0, 1, 2, 3].map(i => `<button data-sample="${i}">${t('Example', 'उदाहरण')} ${i + 1}</button>`).join("")}</div>
+   <button class="btn full" id="scan">${t('Check it', 'जांचें')}</button></div>
+  ${r ? `<div class="panel"><div class="row"><span class="pill" style="background:${col}">${head}</span><span style="font-size:12px;color:var(--muted)">${t('Risk score', 'जोखिम स्कोर')} ${r.score}/100</span></div>
+   <div class="bar" style="margin:8px 0"><i style="width:${r.score}%;background:${col}"></i></div>
+   ${r.reasons.length ? `<div style="font-weight:700;font-size:13px;color:var(--navy)">${t('Why I think so', 'मुझे ऐसा क्यों लगा')}</div>${r.reasons.map(x => `<div style="font-size:13px;margin-top:3px">• ${esc(x)}</div>`).join("")}` : ''}
+   <div style="font-weight:700;font-size:13px;color:var(--navy);margin-top:10px">${t('What to do', 'क्या करें')}</div>${r.actions.map(x => `<div style="font-size:13px;margin-top:3px">• ${esc(x)}</div>`).join("")}
+   ${r.risk !== 'LOW' ? (D.reportedId ? `<div class="card OK" style="margin-top:10px"><h4>${t('Reported', 'रिपोर्ट हो गई')}</h4><div>${t('Ticket', 'टिकट')} ${esc(D.reportedId)} ${t('created. A human agent will update you within 24 hours. Track it in the Help tab.', 'बना। 24 घंटे में इंसानी एजेंट आपको बताएगा। Help टैब में देखें।')}</div></div>`
+     : `<div class="row" style="margin-top:12px"><button class="btn grow" id="report">${t('Report to Paytm', 'Paytm को रिपोर्ट करें')}</button><a class="ghost" href="tel:1930" style="text-decoration:none">${t('Call', 'कॉल')} 1930</a></div>`) : ''}</div>` : ''}
+  <div class="note">${t('Saathi reports and advises. It does not block calls or numbers.', 'साथी रिपोर्ट करती और सलाह देती है। वो कॉल या नंबर ब्लॉक नहीं करती।')}</div></div>`;
+}
+
+function helpTab() {
+  return `<div class="scroll"><div class="panel"><h3>${t('Something wrong?', 'कुछ गड़बड़ है?')}</h3><div class="sub">${t('Every complaint gets a ticket and a 24-hour promise.', 'हर शिकायत पर टिकट और 24 घंटे का वादा।')}</div>
+   <input id="gamt" value="640" inputmode="numeric" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px" placeholder="${t('Amount involved (₹)', 'रकम (₹)')}">
+   <div class="qr" style="padding:0;border:0;background:transparent"><button data-raise="MISSING_PAYOUT">${t('Missing payout', 'पेआउट नहीं आया')}</button><button data-raise="WRONG_DEDUCTION">${t('Wrong deduction', 'गलत कटौती')}</button><button data-raise="ACCOUNT_BLOCKED">${t('Account blocked', 'खाता बंद')}</button></div></div>
+  ${D.tickets.length ? `<div class="panel"><h3>${t('Demo: move time forward', 'डेमो: समय आगे बढ़ाएं')}</h3><div class="sub">${t('Watch tickets move through the timeline', 'देखें टिकट कैसे आगे बढ़ते हैं')}</div><div class="row"><button class="ghost" data-hours="8">+8 ${t('hours', 'घंटे')}</button><button class="ghost" data-hours="12">+12 ${t('hours', 'घंटे')}</button><button class="ghost" data-hours="24">+24 ${t('hours', 'घंटे')}</button></div></div>` : `<div class="note">${t('No tickets yet.', 'अभी कोई टिकट नहीं।')}</div>`}
+  ${D.tickets.map(k => `<div class="panel"><div class="row"><b class="grow" style="color:var(--navy)">${esc(k.id)} · ${esc(k.kind)}</b><span class="pill" style="background:${k.open ? 'var(--amber)' : 'var(--ok)'}">${k.open ? t('Open', 'खुला') : t('Closed', 'बंद')}</span></div>
+   ${k.amount > 0 ? `<div style="font-size:12px;color:var(--muted)">${inr(k.amount)}</div>` : ''}<div style="margin-top:8px">${k.steps.map((s, i) => `<div class="step ${i <= k.current ? 'done' : ''} ${i === k.current ? 'cur' : ''} ${i === k.steps.length - 1 ? 'last' : ''}"><span class="dot"></span>${esc(s)}</div>`).join("")}</div>
+   <div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(k.status)}</div><div style="font-size:11px;color:var(--muted)">${k.hours}h / ${k.sla}h ${t('promise', 'वादा')}</div></div>`).join("")}</div>`;
+}
+
+// ---------- render + events ----------
+function render() {
+  $('sub').textContent = t('Voice-first money help for gig workers', 'गिग वर्कर्स के लिए बोलकर पैसों की मदद');
+  $('en').className = D.lang === 'en' ? 'on' : ''; $('hi').className = D.lang === 'hi' ? 'on' : ''; $('vol').textContent = voiceOn ? '🔊' : '🔇';
+  $('nav').innerHTML = tabs.map((x, i) => `<button class="${tab === i ? 'on' : ''}" data-tab="${i}"><span>${x[0]}</span>${t(x[1], x[2])}</button>`).join("");
+  const keep = document.querySelector('#body .scroll'), top = keep ? keep.scrollTop : 0, hadChat = !!document.getElementById('chat');
+  const typed = document.getElementById('txt') ? document.getElementById('txt').value : "";
+  $('body').innerHTML = [chatTab, moneyTab, shieldTab, helpTab][tab]() + (showKfs ? kfsModal() : '') + (toast ? `<div class="toast">${esc(toast)}</div>` : '');
+  const sc = document.querySelector('#body .scroll');
+  if (sc) { if (tab === 0) sc.scrollTop = 1e9; else if (!hadChat) sc.scrollTop = top; }
+  if (document.getElementById('txt')) document.getElementById('txt').value = typed;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act],[data-tab],[data-sample],[data-raise],[data-hours],button,a'); if (!el) return;
+  if (el.dataset.tab) { tab = +el.dataset.tab; return render(); }
+  if (el.dataset.act) return update(S.act(el.dataset.act));
+  if (el.dataset.sample !== undefined) { D.scanText = S.sample(+el.dataset.sample); document.getElementById('scantext').value = D.scanText; return; }
+  if (el.dataset.raise) return update(S.raise(el.dataset.raise, parseInt(document.getElementById('gamt').value) || 0), true);
+  if (el.dataset.hours) return update(S.hours(+el.dataset.hours), true);
+  switch (el.id) {
+    case 'en': return switchLang('en'); case 'hi': return switchLang('hi');
+    case 'vol': voiceOn = !voiceOn; if (!voiceOn) speechSynthesis.cancel(); return render();
+    case 'send': return sendText(); case 'mic': return mic();
+    case 'nextday': return update(S.nextDay());
+    case 'cancelAdv': return update(S.cancelAdvance());
+    case 'review': showKfs = true; agreed = false; return render();
+    case 'closekfs': showKfs = false; return render();
+    case 'readkfs': speechSynthesis.cancel(); { const keep = voiceOn; voiceOn = true; speak(window._kfsText); voiceOn = keep; } return;
+    case 'accept': showKfs = false; return update(S.accept(amount));
+    case 'scan': return update(S.scan(document.getElementById('scantext').value), true);
+    case 'report': return update(S.report());
+  }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id, on = e.target.checked;
+  if (id === 'slow') update(S.setSlow(on), true); else if (id === 'cover') update(S.setCover(on), true);
+  else if (id === 'save') update(S.setSavings(on), true); else if (id === 'consent') update(S.setConsent(on), true);
+  else if (id === 'bank') update(S.setBankSource(on), true); else if (id === 'agree') { agreed = on; render(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'amt') { amount = +e.target.value; const keepFocus = true; const v = amount; render(); const r = document.getElementById('amt'); if (r) { r.focus(); r.value = v; } } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'txt') sendText(); });
+
+function switchLang(l) { speechSynthesis.cancel(); update(S.setLang(l)); }
+function sendText() { const i = document.getElementById('txt'); const v = i.value.trim(); if (!v) return; i.value = ""; update(S.say(v)); }
+
+function mic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (listening && recog) { recog.stop(); return; }
+  speechSynthesis.cancel();
+  if (!SR) { // browsers without speech recognition: scripted demo of the voice journey
+    listening = true; render();
+    setTimeout(() => { listening = false; update(S.say(D.lang === 'hi' ? 'मुझे पेआउट तक पैसे चाहिए' : 'I need cash till payday')); say(t('Voice recognition needs Chrome or Edge. This was a scripted demo.', 'आवाज़ पहचान के लिए Chrome या Edge चाहिए। ये स्क्रिप्टेड डेमो था।')); }, 1300);
+    return;
+  }
+  recog = new SR(); recog.lang = D.lang === 'hi' ? 'hi-IN' : 'en-IN'; recog.interimResults = true; recog.maxAlternatives = 1;
+  recog.onstart = () => { listening = true; render(); };
+  recog.onresult = ev => { const r = ev.results[ev.results.length - 1]; const i = document.getElementById('txt'); if (i) i.value = r[0].transcript; if (r.isFinal) { listening = false; update(S.say(r[0].transcript)); } };
+  recog.onerror = ev => {
+    listening = false; render();
+    if (ev.error === 'no-speech' || ev.error === 'aborted') return say(t('I did not hear anything. Tap the mic and try again.', 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।'));
+    // Mic blocked, no network or unsupported browser build: run the scripted phrase so the demo never stalls.
+    say(t('Voice is not available here (' + ev.error + '). Running the scripted phrase instead.', 'यहां आवाज़ उपलब्ध नहीं (' + ev.error + ')। स्क्रिप्टेड वाक्य चला रही हूं।'));
+    setTimeout(() => update(S.say(D.lang === 'hi' ? 'मुझे पेआउट तक पैसे चाहिए' : 'I need cash till payday')), 700);
+  };
+  recog.onend = () => { if (listening) { listening = false; render(); } };
+  try { recog.start(); } catch (e) { listening = false; render(); }
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+update(S.get(), true);
+</script></body></html>
